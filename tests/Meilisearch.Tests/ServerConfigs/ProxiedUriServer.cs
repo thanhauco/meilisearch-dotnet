@@ -30,6 +30,14 @@ namespace Meilisearch.Tests.ServerConfigs
             }
 
             [Collection(IndexCollectionFixtureName)]
+            public class DocumentEditionTests : DocumentEditionTests<ConfigFixture>
+            {
+                public DocumentEditionTests(ConfigFixture fixture) : base(fixture)
+                {
+                }
+            }
+
+            [Collection(IndexCollectionFixtureName)]
             public class DocumentTests : DocumentTests<ConfigFixture>
             {
                 public DocumentTests(ConfigFixture fixture) : base(fixture)

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -495,6 +496,33 @@ namespace Meilisearch
         {
             var docIds = documentIds.Select(id => id.ToString());
             return await DeleteDocumentsAsync(docIds, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Edit documents in the index by applying a function to each of them.
+        /// </summary>
+        /// <remarks>
+        /// Experimental: requires the <c>editDocumentsByFunction</c> experimental feature to be enabled on Meilisearch.
+        /// Sending the same request twice applies the function twice.
+        /// </remarks>
+        /// <param name="query">The function to apply, with an optional filter and context.</param>
+        /// <param name="cancellationToken">The cancellation token for this call.</param>
+        /// <returns>Returns the task info.</returns>
+        public async Task<TaskInfo> UpdateDocumentsByFunctionAsync(UpdateDocumentsByFunctionQuery query,
+            CancellationToken cancellationToken = default)
+        {
+            if (query == null)
+            {
+                throw new ArgumentNullException(nameof(query));
+            }
+
+            var httpresponse =
+                await _http.PostAsJsonAsync($"indexes/{Uid}/documents/edit", query,
+                        Constants.JsonSerializerOptionsRemoveNulls,
+                        cancellationToken: cancellationToken)
+                    .ConfigureAwait(false);
+            return await httpresponse.Content.ReadFromJsonAsync<TaskInfo>(cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
         }
 
         /// <summary>

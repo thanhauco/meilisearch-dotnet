@@ -88,6 +88,24 @@ delete_documents_by_batch_1: |-
   await client.Index("movies").DeleteDocumentsAsync(new[] { 23488, 153738, 437035, 363869 });
 delete_documents_by_filter_1: |-
   await client.Index("movies").DeleteDocumentsAsync(new DeleteDocumentsQuery() { Filter = "genres = action OR genres = adventure" });
+edit_documents_with_functions_1: |-
+  await client.Index("movies").UpdateDocumentsByFunctionAsync(new UpdateDocumentsByFunctionQuery
+  {
+      Function = "doc.title = doc.title.to_upper()"
+  });
+edit_documents_with_functions_2: |-
+  await client.Index("movies").UpdateDocumentsByFunctionAsync(new UpdateDocumentsByFunctionQuery
+  {
+      Function = "doc.status = \"archived\"",
+      Filter = "release_date < 946684800"
+  });
+edit_documents_with_functions_3: |-
+  await client.Index("products").UpdateDocumentsByFunctionAsync(new UpdateDocumentsByFunctionQuery
+  {
+      Function = "if context.discounted_ids.contains(doc.id) { doc.price = doc.price * 0.8 }",
+      Context = new Dictionary<string, object> { ["discounted_ids"] = new[] { 1, 42, 99, 120 } },
+      Filter = "category = electronics"
+  });
 search_post_1: |-
   await client.Index("movies").SearchAsync<Movie>("American ninja");
 get_task_1: |-
